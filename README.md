@@ -8,7 +8,7 @@
 
 Portable cross-agent **Skill** (`SKILL.md`) and zero-install **Remote MCP** config pack for running live defensive web audits against any authorized public domain via [`https://secu.tools/mcp`](https://secu.tools/mcp).
 
-Works out of the box with **Claude Code**, **Cursor**, **Codex CLI**, **Windsurf**, **Cline**, and **Antigravity** — with built-in zero-dependency `curl` fallbacks to `https://secu.tools/api/*` when MCP is not attached yet.
+Works out of the box with **Claude Code**, **Cursor**, **Codex CLI**, **Windsurf**, **Cline**, and **Antigravity** — purely declarative and read-only over Streamable HTTP MCP with zero local shell execution required.
 
 ## 10-Second Setup
 
@@ -60,20 +60,22 @@ url = "https://secu.tools/mcp"
 
 ## Tools Included
 
-| MCP Tool | Scope | Zero-Dep `curl` Fallback |
+All 5 tools on `https://secu.tools/mcp` use `additionalProperties: false` and require `"domain"` (never `"url"`).
+
+| MCP Tool | Scope | MCP Input Arguments |
 | --- | --- | --- |
-| `check_security_headers` | HSTS, CSP, COOP/COEP/CORP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, redirect chain | `GET https://secu.tools/api/headers?url=https://<domain>` |
-| `check_first_14kb` | Initial TCP slow-start (`IW10`, 14,336 B) window check for `<title>`, canonical, `<h1>`, first body copy, and `</head>` | `GET https://secu.tools/api/first-14kb?domain=<domain>` |
-| `check_mail_auth` | SPF (RFC 7208 10-lookup guard), DKIM selector check, DMARC policy/alignment/`rua`, MX, DNSSEC, Microsoft 550 / Gmail readiness | `POST https://secu.tools/api/mail/dns-check` |
-| `check_ai_visibility` | `robots.txt` + live edge status for `GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, Cloudflare 403/1010 blocks, `llms.txt` | `GET https://secu.tools/api/ai-visibility/scan?url=https://<domain>` |
-| `check_vibe_security` | Exposed frontend secrets/API keys, public `.js.map` source maps, third-party script supply-chain & CSP hygiene | `POST https://secu.tools/api/vibe/scan` |
+| `check_security_headers` | HSTS, CSP, COOP/COEP/CORP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, redirect chain | `{"domain": "example.com"}` |
+| `check_first_14kb` | Initial TCP slow-start (`IW10`, 14,336 B) window check for `<title>`, canonical, `<h1>`, first body copy, and `</head>` | `{"domain": "example.com"}` |
+| `check_mail_auth` | SPF (RFC 7208 10-lookup guard), DKIM selector check, DMARC policy/alignment/`rua`, MX, DNSSEC, Microsoft 550 / Gmail readiness | `{"domain": "example.com"}` (optional: `"dkim_selector"`) |
+| `check_ai_visibility` | `robots.txt` + live edge status for `GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, Cloudflare 403/1010 blocks, `llms.txt` | `{"domain": "example.com"}` |
+| `check_vibe_security` | Exposed frontend secrets/API keys, public `.js.map` source maps, third-party script supply-chain & CSP hygiene | `{"domain": "example.com"}` |
 
 ## Example Prompts
 
 - `Audit example.com before launch using secu-tools-audit and give me a prioritized fix list.`
 - `Why are emails from example.com getting rejected by Outlook? Check SPF/DKIM/DMARC.`
 - `Check whether Cloudflare is blocking PerplexityBot or OAI-SearchBot on example.com.`
-- `Scan https://example.com for exposed client-side secrets and missing CSP headers.`
+- `Scan example.com for exposed client-side secrets and missing CSP headers.`
 
 ## Repository Layout
 

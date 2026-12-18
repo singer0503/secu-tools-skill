@@ -2,8 +2,9 @@
 /**
  * Zero-dependency validator for secu-tools-skill:
  * - Verifies valid YAML frontmatter in root SKILL.md and skills/secu-tools-audit/SKILL.md + exact parity
- * - Verifies valid JSON across every .json file in the repository
+ * - Verifies valid JSON across every .json file in the repository (and server.json description <= 100 chars)
  * - Verifies consistent MCP endpoint (https://secu.tools/mcp) and all 5 canonical tool names
+ * - Verifies SKILL.md has zero raw "curl " commands and zero broken "url:" MCP tool argument examples
  * - Verifies zero unresolved placeholders across tracked text files
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -33,7 +34,8 @@ const PLACEHOLDER_PATTERNS = [
   /your-server-url/i,
 ];
 
-const IGNORE_DIRS = new Set(['.git', 'node_modules']);
+const IGNORE_DIRS = new Set(['.git', 'node_modules', '.agents', '.claude']);
+const IGNORE_FILES = new Set(['skills-lock.json']);
 
 const errors = [];
 const checks = [];
@@ -53,7 +55,7 @@ function walkFiles(dir) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
       out.push(...walkFiles(full));
-    } else if (entry.isFile()) {
+    } else if (entry.isFile() && !IGNORE_FILES.has(entry.name)) {
       out.push(full);
     }
   }
@@ -184,10 +186,15 @@ for (const abs of jsonFiles) {
     }
   } else if (rel === 'server.json') {
     const remote = parsed?.remotes?.[0];
+    const desc = parsed?.description;
     if (remote?.type !== 'streamable-http' || remote?.url !== EXPECTED_ENDPOINT) {
       fail(`${rel}: expected streamable-http remote "${EXPECTED_ENDPOINT}"`);
+    } else if (typeof desc !== 'string' || desc.trim().length === 0) {
+      fail(`${rel}: missing description`);
+    } else if (desc.length > 100) {
+      fail(`${rel}: description length ${desc.length} exceeds 100 chars`);
     } else {
-      pass(`${rel}: valid Official MCP Registry server.json`);
+      pass(`${rel}: valid Official MCP Registry server.json (description=${desc.length}<=100 chars)`);
     }
   } else {
     pass(`${rel}: valid JSON`);
@@ -221,6 +228,24 @@ for (const rel of ['SKILL.md', 'skills/secu-tools-audit/SKILL.md', 'README.md'])
     fail(`${rel}: missing tool names: ${missing.join(', ')}`);
   } else {
     pass(`${rel}: all ${REQUIRED_TOOLS.length} tool names present`);
+  }
+}
+
+// 5b. Guard SKILL.md & mirror against Snyk Fail regressions (raw curl commands) and broken "url:" MCP tool argument examples
+for (const [label, text] of [
+  ['SKILL.md', rootSkill],
+  ['skills/secu-tools-audit/SKILL.md', mirrorSkill],
+]) {
+  if (/\bcurl\s+/i.test(text)) {
+    fail(`${label}: contains raw "curl " command (triggers Snyk security scan failures)`);
+  } else {
+    pass(`${label}: zero raw "curl " commands`);
+  }
+
+  if (/(?:^|[\s`{,])["']?url["']?\s*:/im.test(text)) {
+    fail(`${label}: contains broken "url:" MCP tool argument example (must use "domain")`);
+  } else {
+    pass(`${label}: zero broken "url:" MCP tool argument examples`);
   }
 }
 
