@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.singer0503/secu-tools",
+  "title": "secu.tools Web Security & SEO Audit",
+  "description": "Remote defensive web audit MCP server: HTTP security headers, First-14KiB TCP IW10 window, SPF/DKIM/DMARC, AI crawler visibility, and vibe-coded frontend security.",
+  "repository": {
+    "url": "https://github.com/singer0503/secu-tools-skill",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://secu.tools/mcp"
+    }
+  ]
+}

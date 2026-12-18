@@ -1,0 +1,43 @@
+{
+  "name": "secu-tools-marketplace",
+  "owner": {
+    "name": "Max Huang",
+    "url": "https://secu.tools"
+  },
+  "metadata": {
+    "description": "Defensive web security, First-14KiB SEO, email authentication, and AI crawler visibility skills backed by https://secu.tools/mcp.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "secu-tools-audit",
+      "source": "./",
+      "description": "Live defensive web audits (security headers, First-14KiB TCP window, SPF/DKIM/DMARC, AI crawler visibility, and vibe-coded app hygiene) via https://secu.tools/mcp.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Max Huang",
+        "url": "https://secu.tools"
+      },
+      "homepage": "https://secu.tools/mcp",
+      "repository": "https://github.com/singer0503/secu-tools-skill",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "mcp",
+        "web-audit",
+        "first-14kb",
+        "dmarc",
+        "ai-visibility"
+      ],
+      "skills": [
+        "./skills/secu-tools-audit"
+      ],
+      "mcpServers": {
+        "secu-tools": {
+          "type": "http",
+          "url": "https://secu.tools/mcp"
+        }
+      }
+    }
+  ]
+}

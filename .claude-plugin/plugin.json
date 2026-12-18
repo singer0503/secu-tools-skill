@@ -1,0 +1,34 @@
+{
+  "name": "secu-tools-audit",
+  "version": "1.0.0",
+  "description": "Portable defensive web audit skill and remote MCP server config for secu.tools (HTTP security headers, First-14KiB IW10 window, SPF/DKIM/DMARC mail auth, AI crawler visibility, and vibe-coded frontend security).",
+  "author": {
+    "name": "Max Huang",
+    "url": "https://secu.tools"
+  },
+  "homepage": "https://secu.tools/mcp",
+  "repository": "https://github.com/singer0503/secu-tools-skill",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "mcp",
+    "seo",
+    "headers",
+    "dmarc",
+    "spf",
+    "dkim",
+    "first-14kb",
+    "ai-visibility",
+    "vibe-security",
+    "web-audit"
+  ],
+  "skills": [
+    "./skills/secu-tools-audit"
+  ],
+  "mcpServers": {
+    "secu-tools": {
+      "type": "http",
+      "url": "https://secu.tools/mcp"
+    }
+  }
+}
